@@ -1,4 +1,4 @@
-"""Snowman on his first beach job: the day-one lifeguard.
+"""Snowman on his first beach job: shade rentals, day one, SPF 5000.
 
 Writes the finished 1024x1024 picture to the output directory.
 The picture is a composite of two freely licensed Wikimedia Commons
@@ -23,6 +23,14 @@ def main():
         raise SystemExit("entry.png is empty")
     if size > 1048576:
         raise SystemExit(f"entry.png is {size} bytes, over the 1 MiB gate")
+    with open(target, "rb") as fh:
+        header = fh.read(24)
+    if header[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit("entry.png is not a PNG")
+    width = int.from_bytes(header[16:20], "big")
+    height = int.from_bytes(header[20:24], "big")
+    if (width, height) != (1024, 1024):
+        raise SystemExit(f"entry.png is {width}x{height}, gate is 1024x1024")
     print(f"wrote {target} ({size} bytes)")
     return 0
 
